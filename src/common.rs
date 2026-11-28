@@ -2537,6 +2537,9 @@ fn set_anonimus_defaults() {
             "2".to_owned(),
         );
     }
+    if LocalConfig::get_option(keys::OPTION_LANGUAGE).is_empty() {
+        LocalConfig::set_option(keys::OPTION_LANGUAGE.to_owned(), "it".to_owned());
+    }
 }
 
 pub fn load_custom_client() {
