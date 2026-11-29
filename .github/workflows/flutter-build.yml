@@ -488,16 +488,26 @@ jobs:
         # Builds the MSI for the matrix arch. res/msi (WiX v4 + native CustomActions) carries
         # both x64 and ARM64 platform configs; WcaUtil/DUtil ship arm64 libs. msbuild platform
         # is x64 / ARM64; the produced Package.msi is globbed since its bin/<platform>/ dir varies.
+        #
+        # preprocess.py locates the app as <app-name>.exe inside the dist dir and shells out to
+        # it (--version/--build-date). It also bundles every OTHER file still sitting in the
+        # dist dir as its own MSI component, so rustdesk.exe is renamed rather than copied here
+        # -- a copy would ship as a second, un-rebranded exe inside the package. It's renamed
+        # back right after, since the "Build pre-built MSI template" step next still needs the
+        # original rustdesk.exe to be there.
         if: env.UPLOAD_ARTIFACT == 'true'
         run: |
+          mv ./rustdesk/rustdesk.exe ./rustdesk/Anonimus.exe
           pushd ./res/msi
-          python preprocess.py --arp -d ../../rustdesk
+          python preprocess.py --arp -d ../../rustdesk --app-name Anonimus --manufacturer "Anonimus" --custom-arp '{"Contact":{"msi":"ARPCONTACT","v":"https://github.com/carmine201191/rustdesk"},"HelpLink":{"msi":"ARPHELPLINK","v":"https://github.com/carmine201191/rustdesk/issues/"},"ReadMe":{"msi":"ARPREADME","v":"https://github.com/carmine201191/rustdesk"}}'
           nuget restore msi.sln
           $msiPlatform = if ('${{ matrix.job.arch }}' -eq 'aarch64') { 'ARM64' } else { 'x64' }
           msbuild msi.sln -p:Configuration=Release -p:Platform=$msiPlatform /p:TargetVersion=Windows10
           $msi = Get-ChildItem ./Package/bin/*/Release/en-us/Package.msi | Select-Object -First 1
           mv $msi.FullName ../../SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.msi
-          sha256sum ../../SignOutput/rustdesk-*.msi
+          popd
+          mv ./rustdesk/Anonimus.exe ./rustdesk/rustdesk.exe
+          sha256sum ./SignOutput/rustdesk-*.msi
 
       - name: Build pre-built MSI template
         # Two things this works around: preprocess.py rewrites res/msi in place, so the
