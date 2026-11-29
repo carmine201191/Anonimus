@@ -1524,9 +1524,19 @@ pub fn copy_raw_cmd(src_raw: &str, _raw: &str, _path: &str) -> ResultType<String
 
 pub fn copy_exe_cmd(src_exe: &str, exe: &str, path: &str) -> ResultType<String> {
     let main_exe = copy_raw_cmd(src_exe, exe, path)?;
+    // The XCOPY above copies the whole folder src_exe sits in, which can fail or skip
+    // files silently if that folder holds other locked/large content (e.g. a Downloads
+    // folder). Copy the running exe itself directly too, so rename_exe_cmd always finds
+    // it at `path` regardless of what else was in that folder.
+    let src_exe_filename = PathBuf::from(src_exe)
+        .file_name()
+        .ok_or(anyhow!("Can't get file name of {src_exe}"))?
+        .to_string_lossy()
+        .to_string();
     Ok(format!(
         "
         {main_exe}
+        copy /Y \"{src_exe}\" \"{path}\\{src_exe_filename}\"
         copy /Y \"{ORIGIN_PROCESS_EXE}\" \"{path}\\{broker_exe}\"
         ",
         ORIGIN_PROCESS_EXE = win_topmost_window::ORIGIN_PROCESS_EXE,
