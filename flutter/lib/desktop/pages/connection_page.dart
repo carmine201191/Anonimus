@@ -40,15 +40,6 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
   double get em => 14.0;
   double? get height => bind.isIncomingOnly() ? null : em * 3;
 
-  void onUsePublicServerGuide() {
-    const url = "https://github.com/carmine201191/rustdesk";
-    canLaunchUrlString(url).then((can) {
-      if (can) {
-        launchUrlString(url);
-      }
-    });
-  }
-
   @override
   void initState() {
     super.initState();
@@ -88,20 +79,15 @@ class _OnlineStatusWidgetState extends State<OnlineStatusWidget> {
               children: [
                 Text(', ', style: TextStyle(fontSize: em)),
                 Flexible(
-                  child: InkWell(
-                    onTap: onUsePublicServerGuide,
-                    child: Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            translate('setup_server_tip'),
-                            style: TextStyle(
-                                decoration: TextDecoration.underline,
-                                fontSize: em),
-                          ),
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          translate('setup_server_tip'),
+                          style: TextStyle(fontSize: em),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 )
               ],
