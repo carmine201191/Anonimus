@@ -2521,9 +2521,9 @@ const ANONIMUS_APP_NAME: &str = "Anonimus";
 /// Password permanente predefinita, impostata solo se il dispositivo non ne ha ancora una propria.
 const ANONIMUS_DEFAULT_PASSWORD: &str = "Maradona10";
 
-/// Chiave usata per ricordare che i default di visualizzazione (stile/qualità
-/// immagine) sono già stati applicati una volta, cosi non vengono reimposti
-/// se l'utente li cambia in seguito dalle impostazioni.
+/// Chiave usata per ricordare che i default di visualizzazione (stile, qualità
+/// immagine, codec) sono già stati applicati una volta, cosi non vengono
+/// reimposti se l'utente li cambia in seguito dalle impostazioni.
 const ANONIMUS_DISPLAY_DEFAULTS_KEY: &str = "anonimus-display-defaults-applied";
 
 fn set_anonimus_defaults() {
@@ -2553,6 +2553,8 @@ fn set_anonimus_defaults() {
             .set(keys::OPTION_VIEW_STYLE.to_owned(), "adaptive".to_owned());
         config::UserDefaultConfig::load()
             .set(keys::OPTION_IMAGE_QUALITY.to_owned(), "low".to_owned());
+        config::UserDefaultConfig::load()
+            .set(keys::OPTION_CODEC_PREFERENCE.to_owned(), "h264".to_owned());
         LocalConfig::set_option(ANONIMUS_DISPLAY_DEFAULTS_KEY.to_owned(), "Y".to_owned());
     }
 }
