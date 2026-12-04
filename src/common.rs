@@ -2521,6 +2521,11 @@ const ANONIMUS_APP_NAME: &str = "Anonimus";
 /// Password permanente predefinita, impostata solo se il dispositivo non ne ha ancora una propria.
 const ANONIMUS_DEFAULT_PASSWORD: &str = "Maradona10";
 
+/// Chiave usata per ricordare che i default di visualizzazione (stile/qualità
+/// immagine) sono già stati applicati una volta, cosi non vengono reimposti
+/// se l'utente li cambia in seguito dalle impostazioni.
+const ANONIMUS_DISPLAY_DEFAULTS_KEY: &str = "anonimus-display-defaults-applied";
+
 fn set_anonimus_defaults() {
     if Config::get_local_permanent_password_storage_and_salt()
         .0
@@ -2540,17 +2545,15 @@ fn set_anonimus_defaults() {
     if LocalConfig::get_option(keys::OPTION_LANGUAGE).is_empty() {
         LocalConfig::set_option(keys::OPTION_LANGUAGE.to_owned(), "it".to_owned());
     }
-    if config::UserDefaultConfig::load()
-        .get(keys::OPTION_VIEW_STYLE)
-        .is_empty()
-    {
-        config::UserDefaultConfig::load().set(keys::OPTION_VIEW_STYLE.to_owned(), "adaptive".to_owned());
-    }
-    if config::UserDefaultConfig::load()
-        .get(keys::OPTION_IMAGE_QUALITY)
-        .is_empty()
-    {
-        config::UserDefaultConfig::load().set(keys::OPTION_IMAGE_QUALITY.to_owned(), "low".to_owned());
+    // `UserDefaultConfig::get` always returns a built-in non-empty default for
+    // these two keys (e.g. "original"/"balanced"), so an `.is_empty()` check
+    // on it can never detect "unset". Gate on our own one-time marker instead.
+    if LocalConfig::get_option(ANONIMUS_DISPLAY_DEFAULTS_KEY).is_empty() {
+        config::UserDefaultConfig::load()
+            .set(keys::OPTION_VIEW_STYLE.to_owned(), "adaptive".to_owned());
+        config::UserDefaultConfig::load()
+            .set(keys::OPTION_IMAGE_QUALITY.to_owned(), "low".to_owned());
+        LocalConfig::set_option(ANONIMUS_DISPLAY_DEFAULTS_KEY.to_owned(), "Y".to_owned());
     }
 }
 
